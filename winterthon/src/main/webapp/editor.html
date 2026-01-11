@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WINTERTHON | Master Writer</title>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+
+<div class="app-container">
+    
+    <header class="top-bar">
+        <div class="brand">
+            <i class="ri-quill-pen-fill logo-icon"></i>
+            <input type="text" id="doc-title" value="Untitled Document" placeholder="Document Title...">
+        </div>
+        
+        <div class="status-bar">
+            <span id="word-count">0 Words</span>
+            <div class="divider-v"></div>
+            <span id="save-status"><i class="ri-check-line"></i> Ready</span>
+        </div>
+
+       <div class="action-buttons">
+
+    <!-- New Document -->
+    <button class="btn-top-action" onclick="newDocument()" title="New Document">
+        <i class="ri-file-add-line"></i>
+        <span>New</span>
+    </button>
+
+    <!-- Open Document -->
+    <button class="btn-top-action" onclick="fetchDocuments()" title="Open Document">
+        <i class="ri-folder-open-line"></i>
+        <span>Open</span>
+    </button>
+
+    <div class="divider-v"></div>
+
+    <!-- Auto Save Toggle -->
+    <button id="autosave-toggle" onclick="toggleAutoSave()">
+        <i class="ri-refresh-line"></i>
+        Auto Save: ON
+    </button>
+
+    <!-- Manual Save -->
+    <button id="manual-save-btn" class="btn-primary" onclick="saveToDB()" style="display:none;">
+        <i class="ri-save-3-line"></i> Save
+    </button>
+
+    <!-- Sign Out -->
+    <button class="btn-signout" onclick="signOut()">
+        <i class="ri-logout-box-line"></i>
+        Sign Out
+    </button>
+
+</div>
+       
+    </header>
+
+    <div class="toolbar">
+        
+        <div class="toolbar-row">
+            
+            <div class="tool-group">
+                <button onclick="format('undo')" title="Undo"><i class="ri-arrow-go-back-line"></i></button>
+                <button onclick="format('redo')" title="Redo"><i class="ri-arrow-go-forward-line"></i></button>
+            </div>
+            
+            <div class="divider-v"></div>
+
+            <div class="tool-group">
+                <select onchange="format('fontName', this.value)" class="tool-select font-family" title="Font Family">
+                    <option value="Georgia" selected>Georgia</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                    <option value="Verdana">Verdana</option>
+                    <option value="Helvetica">Helvetica</option>
+                    <option value="Courier New">Courier New</option>
+                    <option value="Tahoma">Tahoma</option>
+                    <option value="Trebuchet MS">Trebuchet MS</option>
+                    <option value="Impact">Impact</option>
+                    <option value="Gill Sans">Gill Sans</option>
+                    <option value="Palatino">Palatino</option>
+                    <option value="Garamond">Garamond</option>
+                    <option value="Comic Sans MS">Comic Sans</option>
+                    <option value="Arial Black">Arial Black</option>
+                    <option value="Calibri">Calibri</option>
+                    <option value="Cambria">Cambria</option>
+                    <option value="Segoe UI">Segoe UI</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Open Sans">Open Sans</option>
+                    <option value="Lato">Lato</option>
+                    <option value="Inter">Inter</option>
+                    <option value="Montserrat">Montserrat</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="Merriweather">Merriweather</option>
+                    <option value="Fira Code">Fira Code</option>
+                    <option value="Quicksand">Quicksand</option>
+                </select>
+
+                <select onchange="customFontSize(this.value)" class="tool-select font-size" title="Font Size (px)">
+                    <option value="">Size</option>
+                    <option value="11px">11</option>
+                    <option value="12px">12</option>
+                    <option value="13px">13</option>
+                    <option value="14px">14</option>
+                    <option value="15px">15</option>
+                    <option value="16px">16</option>
+                    <option value="18px">18</option>
+                    <option value="20px">20</option>
+                    <option value="24px">24</option>
+                    <option value="28px">28</option>
+                    <option value="36px">36</option>
+                    <option value="48px">48</option>
+                    <option value="72px">72</option>
+                </select>
+            </div>
+
+            <div class="divider-v"></div>
+
+            <div class="tool-group">
+                <button onclick="format('bold')" title="Bold"><i class="ri-bold"></i></button>
+                <button onclick="format('italic')" title="Italic"><i class="ri-italic"></i></button>
+                <button onclick="format('underline')" title="Underline"><i class="ri-underline"></i></button>
+                <button onclick="format('strikeThrough')" title="Strikethrough"><i class="ri-strikethrough"></i></button>
+                <button onclick="format('subscript')" title="Subscript"><i class="ri-subscript"></i></button>
+                <button onclick="format('superscript')" title="Superscript"><i class="ri-superscript"></i></button>
+            </div>
+
+            <div class="divider-v"></div>
+
+            <div class="tool-group">
+                <select onchange="applyListStyle(this.value)" class="tool-select list-select" title="List Styles">
+                    <option value="">Bullets / Numbers</option>
+                    <optgroup label="Bullets">
+                        <option value="disc">● Disc</option>
+                        <option value="circle">○ Circle</option>
+                        <option value="square">■ Square</option>
+                    </optgroup>
+                    <optgroup label="Numbers">
+                        <option value="decimal">1. Decimal</option>
+                        <option value="lower-alpha">a. Lower Alpha</option>
+                        <option value="upper-alpha">A. Upper Alpha</option>
+                        <option value="lower-roman">i. Lower Roman</option>
+                        <option value="upper-roman">I. Upper Roman</option>
+                    </optgroup>
+                </select>
+            </div>
+        </div>
+
+        <div class="toolbar-row">
+            
+            <div class="tool-group">
+                <button onclick="format('justifyLeft')" title="Align Left"><i class="ri-align-left"></i></button>
+                <button onclick="format('justifyCenter')" title="Align Center"><i class="ri-align-center"></i></button>
+                <button onclick="format('justifyRight')" title="Align Right"><i class="ri-align-right"></i></button>
+                <button onclick="format('justifyFull')" title="Justify"><i class="ri-align-justify"></i></button>
+            </div>
+
+            <div class="divider-v"></div>
+
+            <div class="tool-group">
+                <button onclick="format('indent')" title="Increase Indent"><i class="ri-indent-increase"></i></button>
+                <button onclick="format('outdent')" title="Decrease Indent"><i class="ri-indent-decrease"></i></button>
+            </div>
+
+            <div class="divider-v"></div>
+
+            <div class="tool-group input-group">
+                <div class="mini-input" title="Line Height">
+                    <i class="ri-expand-height-line"></i>
+                    <select onchange="changeLineHeight(this.value)">
+                        <option value="1.0">1.0</option>
+                        <option value="1.2">1.2</option>
+                        <option value="1.5">1.5</option>
+                        <option value="1.8" selected>1.8</option>
+                        <option value="2.0">2.0</option>
+                        <option value="2.5">2.5</option>
+                    </select>
+                </div>
+                <div class="mini-input" title="Letter Spacing">
+                    <i class="ri-text-spacing"></i>
+                    <select onchange="changeLetterSpacing(this.value)">
+                        <option value="0px">0</option>
+                        <option value="0.5px">0.5</option>
+                        <option value="1px">1</option>
+                        <option value="2px">2</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="divider-v"></div>
+
+            <div class="tool-group">
+                <div class="color-wrapper" title="Text Color">
+                    <i class="ri-font-color"></i>
+                    <input type="color" onchange="format('foreColor', this.value)">
+                </div>
+                <div class="color-wrapper" title="Highlight Color">
+                    <i class="ri-paint-fill"></i>
+                    <input type="color" value="#ffffff" onchange="format('hiliteColor', this.value)">
+                </div>
+            </div>
+
+            <div class="divider-v"></div>
+
+            <div class="tool-group">
+                <!-- <button onclick="insertLink()" title="Link"><i class="ri-link"></i></button> -->
+                <button onclick="format('removeFormat')" title="Clear Format"><i class="ri-eraser-line"></i></button>
+                <button onclick="toggleDarkMode()" title="Toggle Dark Mode" class="btn-toggle"><i class="ri-moon-line"></i></button>
+                <button onclick="toggleFullscreen()" title="Fullscreen"><i class="ri-fullscreen-line"></i></button>
+            </div>
+		<div class="divider-v"></div>
+
+            <div class="tool-group">
+                <button onclick="insertTable()" title="Insert Table"><i class="ri-table-2"></i></button>
+                
+<button onclick="toggleTableModal()" title="Table Settings">
+    <i class="ri-table-line"></i> <i class="ri-settings-3-line" style="font-size: 0.7rem; margin-left: -5px;"></i>
+</button>
+                <button onclick="changeCase('uppercase')" title="UPPERCASE" style="font-size: 0.8rem; font-weight: bold;">AB</button>
+                <button onclick="changeCase('lowercase')" title="lowercase" style="font-size: 0.8rem;">ab</button>
+                <button onclick="changeCase('capitalize')" title="Capitalize" style="font-size: 0.8rem;">Ab</button>
+            </div>
+
+            <div class="divider-v"></div>
+
+            <div class="tool-group">
+                <select onchange="changeMargins(this.value)" class="tool-select" style="width: 100px;" title="Margins">
+                    <option value="80px 90px">Normal</option>
+                    <option value="40px 50px">Narrow</option>
+                    <option value="80px 150px">Wide</option>
+                </select>
+                <button onclick="window.print()" title="Print/PDF"><i class="ri-printer-line"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="editor-viewport">
+        <div id="editor" contenteditable="true" spellcheck="false" >
+           <!--  <p>Start writing...</p> -->
+        </div>
+    </div>
+
+</div>
+
+<div id="toast" class="toast"><i class="ri-spam-line"></i> Paste Disabled: Write with focus.</div>
+
+<div id="table-modal" class="file-modal" style="display:none; width: 340px;">
+    
+    <h4 style="margin:0 0 15px 0; border-bottom:1px solid var(--border); padding-bottom:10px;">Table Architect</h4>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+        <button onclick="tableAction('addRow')" class="tool-select"><i class="ri-insert-row-bottom"></i> +Row</button>
+        <button onclick="tableAction('addCol')" class="tool-select"><i class="ri-insert-column-right"></i> +Col</button>
+        <button onclick="tableAction('deleteRow')" class="tool-select" style="color:#e53935"><i class="ri-delete-row"></i> -Row</button>
+        <button onclick="tableAction('deleteCol')" class="tool-select" style="color:#e53935"><i class="ri-delete-column"></i> -Col</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
+        <button onclick="tableAction('mergeCols')" class="tool-select"><i class="ri-merge-cells-horizontal"></i> Merge Right</button>
+        <button onclick="tableAction('mergeRows')" class="tool-select"><i class="ri-merge-cells-vertical"></i> Merge Down</button>
+    </div>
+
+    <div style="margin-bottom:15px;">
+        <button onclick="tableAction('deleteTable')" class="tool-select" style="width:100%; color:red; border-color: rgba(255,0,0,0.2);">
+            <i class="ri-delete-bin-line"></i> Delete Entire Table
+        </button>
+    </div>
+
+    <p style="font-size:0.75rem; margin:10px 0 5px 0; font-weight:bold;">Alignment (Active Cell)</p>
+    <div class="alignment-wrapper">
+      <div class="align-group">
+        <button data-align="left"><i class="ri-align-left"></i></button>
+        <button data-align="center"><i class="ri-align-center"></i></button>
+        <button data-align="right"><i class="ri-align-right"></i></button>
+        <button data-align="justify"><i class="ri-align-justify"></i></button>
+      </div>
+      <div class="align-group">
+        <button data-valign="top"><i class="ri-align-top"></i></button>
+        <button data-valign="middle"><i class="ri-align-vertically"></i></button>
+        <button data-valign="bottom"><i class="ri-align-bottom"></i></button>
+      </div>
+    </div>
+
+    <p style="font-size:0.75rem; margin:10px 0 5px 0; font-weight:bold;">Apply Styles To:</p>
+    <div style="display:flex; gap:10px; margin-bottom:15px;">
+        <button id="btn-scope-row"  class="btn-scope">Entire Row</button>
+        <button id="btn-scope-col"  class="btn-scope">Entire Column</button>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; border-top:1px solid var(--border); padding-top:15px;">
+        <div>
+            <p style="font-size:0.7rem; margin-bottom:3px;">Border Width</p>
+            <select id="table-border-width" class="tool-select" style="width:100%">
+                <option value="1px">1px</option>
+                <option value="2px">2px</option>
+                <option value="3px">3px</option>
+            </select>
+        </div>
+        <div>
+            <p style="font-size:0.7rem; margin-bottom:3px;">Border Style</p>
+            <select id="table-border-style" class="tool-select" style="width:100%">
+                <option value="solid">Solid</option>
+                <option value="dashed">Dashed</option>
+                <option value="dotted">Dotted</option>
+            </select>
+        </div>
+        <div>
+            <p style="font-size:0.7rem; margin-bottom:3px;">Header Color</p>
+            <input type="color" id="table-header-color" value="#d84315" style="width:100%; height:32px; border:1px solid var(--border); border-radius:4px; padding:2px;">
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-top:15px; font-size:0.8rem;">
+        <label><input type="checkbox" class="table-opt" value="table-zebra"> Zebra Stripes</label>
+        <label><input type="checkbox" class="table-opt" value="table-no-left"> No Left Border</label>
+        <label><input type="checkbox" class="table-opt" value="table-no-right"> No Right Border</label>
+        <label><input type="checkbox" class="table-opt" value="table-no-borders"> No Borders</label>
+    </div>
+
+    <div style="margin-top:15px; display:flex; gap:10px;">
+        <button onclick="updateTableStyles()" class="btn-primary" style="flex:1; text-align:center;">Apply Settings</button>
+    </div>
+
+</div> 
+<script src="js/editor.js"></script>
+<!-- Open Document Modal -->
+<div id="open-doc-modal" class="file-modal" style="display:none; width:520px;">
+    <h4 style="margin:0 0 12px 0;">Open Document</h4>
+
+    <div id="doc-list" class="doc-list"></div>
+
+    <div class="divider-h"></div>
+
+    <div class="open-by-id">
+    <input
+        type="text"
+        id="open-doc-name"
+        placeholder="Enter document name (optional)">
+    <button class="btn-primary" onclick="openByInputName()">Open</button>
+</div>
+
+</div>
+<div id="new-doc-modal" class="file-modal new-doc-modal" style="display:none;">
+    <h4>Create New Document</h4>
+
+    <div class="new-doc-body">
+        <label class="new-doc-label">Document Name</label>
+        <input type="text" id="new-doc-title"
+               class="new-doc-input"
+               placeholder="Eg: Daily Notes, GATE Prep, Essay Draft">
+        <p class="new-doc-hint">Names must be unique per user</p>
+    </div>
+
+    <div class="new-doc-actions">
+        <button class="btn-primary" onclick="createNewDoc()">Create</button>
+        <button class="tool-select" onclick="closeNewDoc()">Cancel</button>
+    </div>
+</div>
+
+
+</body>
+</html>

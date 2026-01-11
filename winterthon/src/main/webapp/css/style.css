@@ -1,0 +1,120 @@
+/* --- Vintage Theme Variables --- */
+:root {
+    --bg-main: #fdfaf6;       /* Cream Background */
+    --paper: #ffffff;         /* Card Background */
+    --text-main: #3e2723;     /* Dark Wood Text */
+    --text-muted: #5d4037;    /* Softer Brown */
+    --border: #e0d7cc;        /* Light Beige Border */
+    --accent: #d84315;        /* Terracotta (Orange-Red) */
+    --hover: #efebe9;         /* Light Hover Brown */
+    --shadow: 0 10px 30px rgba(62, 39, 35, 0.15); /* Soft Brown Shadow */
+}
+
+/* --- Base Reset & Typography --- */
+body {
+    margin: 0;
+    font-family: 'Georgia', serif;
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+* { box-sizing: border-box; }
+
+/* --- The Container (Card) --- */
+.container {
+    background-color: var(--paper);
+    width: 100%;
+    max-width: 400px;
+    padding: 50px 40px;
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+/* --- Headers --- */
+h1 {
+    margin: 0 0 10px 0;
+    font-size: 2rem;
+    color: var(--text-main);
+}
+
+.subtitle {
+    margin: 0 0 30px 0;
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 1.1rem;
+}
+
+/* --- Form Elements --- */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background-color: #fafafa;
+    color: var(--text-main);
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus {
+    border-color: var(--accent);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(216, 67, 21, 0.1);
+}
+
+/* --- Button Styling --- */
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    font-family: inherit;
+    color: #fff;
+    background-color: var(--accent);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.1s;
+}
+
+button:hover {
+    background-color: #bf360c; /* Slightly darker terracotta */
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+/* --- Footer Link (Switch) --- */
+.switch {
+    margin-top: 25px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.switch a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: bold;
+    margin-left: 5px;
+    position: relative;
+}
+
+.switch a:hover {
+    text-decoration: underline;
+}
